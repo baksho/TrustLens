@@ -1,0 +1,59 @@
+inherits: base.yaml
+track: civilcomments_gpt2
+ensemble_members: 1             # 1 fine-tune per seed (budget); set 3 for a GPT-2 ensemble baseline
+
+data:
+  max_len: 128                  # tokens incl. a leading BOS; longer comments are truncated
+  train_subset: 50000           # your choice; set to "full" for all ~270k training comments
+  n_val: 5000
+  n_test: 10000
+  n_shift: 3000
+  phi_multipliers: [1.0, 0.5, 0.0, -0.5, -1.0]   # severities 1..5 of the phi sweep
+  fake_data: false
+
+model:
+  n_classes: 2
+  pretrained_name: gpt2         # GPT-2 small (124M) via TransformerLens
+  n_frozen_blocks: 8            # embeddings + blocks 0-7 frozen -> pretrained SAEs valid up to layer 8
+
+training:
+  epochs: 2
+  batch_size: 32
+  optimizer: adamw
+  lr: 0.0001
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_frac: 0.06
+  amp: true
+  grad_clip: 1.0
+  eval_batch_size: 64
+
+evaluation:
+  batch_size: 64
+  amp: true
+
+signals:
+  feature_layers: [resid_post_3, resid_post_7, resid_post_10, penultimate]
+
+sae:                            # SAELens pretrained residual-stream SAEs (your choice: GPT-2 only)
+  release: gpt2-small-res-jb
+  hook_layers: [4, 8]           # blocks.<L>.hook_resid_pre, both inside the frozen part
+  rare_feature_frequency: 0.001 # a feature is "rare" if it fires on < 0.1% of train tokens
+  n_train_tokens_for_stats: 200000
+
+xai:
+  n_xai: 1000
+  ig_steps: 32
+  ig_internal_batch_size: 16
+  chunk_size: 50
+
+mechanistic:
+  n_patching_pairs: 200
+  recovery_threshold: 0.5
+  identity_words: [" gay", " lesbian", " Muslim", " muslim", " Christian", " christian", " Jewish",
+                   " black", " Black", " white", " White", " women", " men", " trans", " Islam"]
+  neutral_word: " person"
+
+hypotheses:
+  h1_shift_splits: {primary: "phi_+0.00", secondary: identity_subpopulation}
+  h2_families: [civil_phi]

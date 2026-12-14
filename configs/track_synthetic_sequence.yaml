@@ -1,0 +1,44 @@
+inherits: base.yaml
+track: synthetic_sequence
+
+data:
+  seq_len: 20                   # content tokens; a CLS token is appended (n_ctx = 21)
+  n_ab: 7                       # A/B tokens; label = majority (odd so no ties)
+  n_fillers: 10
+  label_noise: 0.10             # causal rule alone tops out at ~0.90 accuracy
+  n_train: 30000
+  n_val: 5000
+  n_test: 5000
+  n_shift: 5000
+  rho_train: 0.95
+  rho_shift_sweep: [0.8, 0.6, 0.5, 0.4, 0.2, 0.0]
+
+model:                          # spec: 1-2 layers, d_model <= 128, trained from scratch
+  n_classes: 2
+  n_layers: 2
+  d_model: 64
+  n_heads: 4
+  d_mlp: 256
+
+training:
+  epochs: 20
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.01
+  scheduler: cosine
+  warmup_frac: 0.05
+
+signals:
+  feature_layers: [resid_post_0, penultimate]
+
+xai:
+  n_xai: 2000
+
+mechanistic:
+  n_patching_pairs: 1000        # (clean, trigger-flipped) pairs for activation patching
+  recovery_threshold: 0.5       # M6: identified component recovers >= 50% of the gap
+
+hypotheses:
+  h1_shift_splits: {primary: rho_0.00, secondary: rho_0.50}
+  h2_families: [rho_sweep]

@@ -1,0 +1,39 @@
+inherits: base.yaml
+track: synthetic_tabular
+
+data:
+  n_train: 20000
+  n_val: 5000
+  n_test: 5000
+  n_shift: 5000
+  d_causal: 5
+  mu_causal: 0.45               # Bayes accuracy from causal features alone ~0.84
+  d_spurious: 2
+  mu_spurious: 1.0
+  sigma_spurious: 0.3
+  d_noise: 5
+  rho_train: 0.95               # spec: label-attribute correlation 0.95 in training
+  rho_shift_sweep: [0.8, 0.6, 0.5, 0.4, 0.2, 0.0]   # severities 1..6; spec rho_shift in {0.5, 0}
+
+model:
+  n_classes: 2
+  hidden: [128, 128]
+  dropout: 0.0
+
+training:
+  epochs: 30
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0001
+  scheduler: cosine
+
+signals:
+  feature_layers: [hidden1, penultimate]
+
+xai:
+  n_xai: 2000                   # samples per explained split
+
+hypotheses:
+  h1_shift_splits: {primary: rho_0.00, secondary: rho_0.50}
+  h2_families: [rho_sweep]

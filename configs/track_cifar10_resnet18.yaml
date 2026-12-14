@@ -1,0 +1,42 @@
+inherits: base.yaml
+track: cifar10_resnet18
+
+data:
+  n_val: 5000                   # CIFAR-10 train = 45k train + 5k val (fixed split)
+  corruptions: [gaussian_noise, shot_noise, impulse_noise, defocus_blur, glass_blur, motion_blur,
+                zoom_blur, snow, frost, fog, brightness, contrast, elastic_transform, pixelate,
+                jpeg_compression]  # all 15 x 5 severities (your choice)
+  copy_cifar10c_to_local_disk: true
+  fake_data: false
+
+model:
+  n_classes: 10
+
+training:                       # ~93-94% test accuracy is typical for this recipe (to be verified)
+  epochs: 30
+  batch_size: 256
+  optimizer: sgd
+  lr: 0.1
+  momentum: 0.9
+  nesterov: true
+  weight_decay: 0.0005
+  scheduler: cosine
+  warmup_frac: 0.02
+  amp: true
+
+evaluation:
+  amp: true
+
+signals:
+  feature_layers: [layer1, layer2, layer3, penultimate]
+
+xai:
+  n_xai_id: 2000                # ID-test samples explained
+  n_xai_per_corruption: 200     # per corruption at each H1 severity -> 3000 per pooled split
+  h1_severities: [3, 5]
+  patch_size: 4                 # 8 x 8 = 64 units
+
+hypotheses:
+  # pooled = 200 samples from each of the 15 corruptions at that severity
+  h1_shift_splits: {primary: cifar10c_pooled_s3, secondary: cifar10c_pooled_s5}
+  h2_families: ["cifar10c/*"]

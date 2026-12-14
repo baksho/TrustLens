@@ -1,0 +1,36 @@
+inherits: base.yaml
+track: colored_mnist
+
+data:
+  n_val: 10000                  # MNIST train = 50k train + 10k val (fixed split)
+  label_noise: 0.10             # makes colour (0.955) more predictive than shape (0.90)
+  rho_train: 0.95
+  rho_shift_sweep: [0.8, 0.6, 0.5, 0.4, 0.2, 0.0]
+  fake_data: false
+
+model:
+  n_classes: 10
+  width: 32
+
+training:
+  epochs: 10
+  batch_size: 256
+  optimizer: adamw
+  lr: 0.001
+  weight_decay: 0.0005
+  scheduler: cosine
+  amp: true
+
+evaluation:
+  amp: true
+
+signals:
+  feature_layers: [conv1, conv2, penultimate]
+
+xai:
+  n_xai: 2000
+  patch_size: 4                 # attribution units = 4x4 patches (7 x 7 = 49 units)
+
+hypotheses:
+  h1_shift_splits: {primary: rho_0.00, secondary: rho_0.50}
+  h2_families: [rho_sweep]
