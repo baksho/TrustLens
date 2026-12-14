@@ -1,0 +1,5 @@
+# Extras installed by the notebooks on Colab (versions verified together in the sandbox)
+captum==0.9.0
+transformer-lens==3.9.0     # 4.x removed HookedTransformer; sae-lens 6.56.5 requires <5
+sae-lens==6.56.5
+mlflow==3.18.0

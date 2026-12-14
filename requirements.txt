@@ -1,0 +1,10 @@
+# Core (already present on Google Colab; listed for local installs)
+torch>=2.3
+torchvision>=0.18
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.8
+requests>=2.31
