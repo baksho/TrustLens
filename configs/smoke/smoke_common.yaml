@@ -1,0 +1,7 @@
+# CPU smoke-test overrides (pytest / sandbox). Never used for real results.
+seeds: [0, 1]
+ensemble_members: 2
+training: {ckpt_every_minutes: 1, eval_batch_size: 256}
+evaluation: {batch_size: 256, amp: false, mahalanobis_max_train_samples: 2000}
+xai: {ig_steps: 8, ig_internal_batch_size: 32, chunk_size: 32, n_random_orders: 2}
+hypotheses: {n_bootstrap: 300, combiner_folds: 3}

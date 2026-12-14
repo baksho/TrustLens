@@ -1,0 +1,3 @@
+data: {fake_data: true, n_val: 200, corruptions: [gaussian_noise, fog, contrast], copy_cifar10c_to_local_disk: false}
+training: {epochs: 1, batch_size: 64, amp: false}
+xai: {n_xai_id: 16, n_xai_per_corruption: 8}

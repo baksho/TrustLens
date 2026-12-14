@@ -1,0 +1,4 @@
+data: {fake_data: true, n_val: 500}
+model: {width: 8}
+training: {epochs: 1, amp: false}
+xai: {n_xai: 32}

@@ -1,0 +1,4 @@
+data: {n_train: 6000, n_val: 1000, n_test: 1000, n_shift: 1000}
+training: {epochs: 6}
+xai: {n_xai: 48}
+mechanistic: {n_patching_pairs: 128}

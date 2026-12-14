@@ -1,0 +1,7 @@
+data: {fake_data: true, max_len: 32, train_subset: 600, n_val: 200, n_test: 300, n_shift: 150}
+model: {n_frozen_blocks: 2}
+training: {epochs: 1, batch_size: 16, amp: false}
+xai: {n_xai: 16, ig_steps: 4, chunk_size: 8}
+mechanistic: {n_patching_pairs: 16}
+signals: {feature_layers: [resid_post_1, resid_post_2, penultimate]}   # fake GPT-2 has 4 layers
+sae: {hook_layers: [1, 2], n_train_tokens_for_stats: 2000}

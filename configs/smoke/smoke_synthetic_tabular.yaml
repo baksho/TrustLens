@@ -1,0 +1,3 @@
+data: {n_train: 3000, n_val: 1000, n_test: 1000, n_shift: 1000}
+training: {epochs: 8}
+xai: {n_xai: 64}
