@@ -7,6 +7,15 @@ integrated per-model report. It uses them to test one pre-registered question: *
 do internal-representation, explanation or causal signals detect unreliable predictions better or earlier
 than confidence alone?* A null result is a valid outcome.
 
+**Key objectives**
+
+- Build four independent, reusable audits of a trained model: **confidence** (calibration, error detection), **robustness** (behaviour under shift), **XAI** (attribution faithfulness and stability) and **mechanistic** (activation patching, ablation, SAE features).
+- Test three hypotheses fixed in advance (`configs/hypotheses_preregistered.yaml`): **H1** internal signals detect errors better than confidence and Mahalanobis alone, **H2** they react to shift earlier than calibration error does, **H3** ablating the identified component causally reduces errors.
+- Compare against strong, honest baselines (temperature scaling, deep ensembles, max-softmax, Mahalanobis); nothing is tuned on shifted test data.
+- Cover tabular, sequence, image and text models, with planted shortcuts where the ground truth is known and real benchmarks (CIFAR-10-C, CivilComments) where it is not.
+- Make every run resumable (checkpoints on Google Drive), reproducible (seeded, config-fingerprinted) and checkable (every number in a report is verified against the results ledger).
+- Report null and negative results as faithfully as positive ones.
+
 ```
           ┌──────────────── Stage 1 ────────────────┐ ┌──────────── Stage 2 ────────────┐
 model ──► │ Confidence audit │ Robustness audit      │ │ XAI audit │ Mechanistic audit   │ ──► Stage 3: H1 H2 H3 ──► audit report
@@ -105,3 +114,27 @@ TRUSTLENS_SMOKE=1 python scripts/run_track_pipeline.py synthetic_tabular   # who
 ```
 
 See `docs/decisions.md` for every design choice and how the spec's open questions were resolved.
+
+## Status: work in progress
+
+The code, tests and notebooks are complete and have been smoke-tested on CPU with tiny settings and stand-in
+data. **The full experiments have not been run yet, so this repository contains no scientific results.**
+
+- [x] Four audits implemented (confidence, robustness, XAI, mechanistic) plus integrated per-model report
+- [x] Five tracks implemented (synthetic tabular, synthetic sequence, Colored MNIST, CIFAR-10/-C, CivilComments + GPT-2)
+- [x] Hypotheses H1-H3 and decision rules pre-registered and enforced by a test
+- [x] Resumable training and analysis (bit-exact kill-and-resume verified on CPU)
+- [x] 14 Colab notebooks, generated from `scripts/make_notebooks.py`
+- [x] Test suite (17 tests: metrics vs reference implementations, resume, config, pre-registration)
+- [x] All 14 notebooks executed end to end in CPU smoke mode; claims verifier passes on all five reports
+- [ ] Verify real downloads and pinned package versions on Colab (CIFAR-10-C, CivilComments, GPT-2, SAEs)
+- [ ] Run all notebooks on a Colab T4 with the full configs (5 seeds) and keep the output cells
+- [ ] Inspect the results: M3-M6 milestones, H1-H3 decisions, per-track audit reports
+- [ ] Optional: 3-member ensembles for the GPT-2 track (`ensemble_members: 3`)
+- [ ] Literature check: are the findings novel and strong enough for a paper?
+- [ ] If yes: write up the results; if not: document them as a negative / null result
+- [ ] Publish executed notebooks and reports
+
+## License
+
+Released under the [MIT License](LICENSE).
