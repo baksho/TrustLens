@@ -1,0 +1,59 @@
+# Pre-registered hypotheses, metrics and decision rules (frozen before any real run).
+# The numeric thresholds below are asserted equal to the code constants by
+# tests/test_preregistration.py, so the code cannot drift from this file silently.
+
+metrics:
+  ece: {binning: equal_width, bins: 15, confidence: max_probability, norm: L1}
+  adaptive_ece: {binning: equal_mass, bins: 15}
+  nll: mean negative log-likelihood from log-softmax
+  brier: multi-class sum over classes, mean over samples
+  error_detection: {positive_class: misclassified, auroc: Mann-Whitney with average ranks}
+  aurc: mean selective risk over coverage k/n, k = 1..n (no trapezoid rule)
+  signal_orientation: higher = more likely to be an error (msp = -max log p)
+  temperature_scaling: {fit_on: val, bounds: [0.05, 20.0], degenerate_flag: at_bound}
+
+H1:
+  statement: >
+    On the shift-test split, a logistic-regression combiner of [MSP + internal
+    signals (activation, XAI, mechanistic groups)] detects errors with higher AUROC
+    than (a) the best confidence-only baseline and (b) Mahalanobis on the
+    penultimate layer.
+  primary_protocol: fit_on_val            # combiner trained on ID val, applied to shift test
+  secondary_protocol: crossfit            # 5-fold cross-fitting on the shift test (upper bound)
+  best_confidence_baseline: chosen per seed by test AUROC among msp, margin, ts_msp, ts_entropy, ens_* (conservative)
+  per_seed_test: paired bootstrap over test samples, 10000 resamples, 95% percentile CI
+  min_delta: 0.02
+  support: delta >= min_delta and CI excludes 0 against BOTH baselines, in >= support_seed_fraction of seeds
+  refute: CI includes 0 or delta < 0 against either baseline, in >= refute_seed_fraction of seeds
+  otherwise: inconclusive
+  ablation: [LR_confidence, LR_confidence+mahalanobis, LR_msp+<group>, LR_all_minus_<group>, LR_all]
+
+H2:
+  statement: >
+    Along a shift-severity family, the internal shift statistic (batch mean of
+    maha_penultimate) crosses the 95th percentile of its ID bootstrap distribution
+    at a lower severity than the increase in temperature-scaled ECE becomes significant.
+  ece_test: one-sided bootstrap, alpha 0.05
+  seed_counts_as_earlier: earlier in more families than later
+  support: ">= support_seed_fraction of seeds earlier"
+  refute: ">= refute_seed_fraction of seeds later"
+  caveat: >
+    The internal statistic needs no labels while the ECE test does; the comparison
+    is between an unlabelled monitor and a labelled calibration check, as in the proposal.
+
+H3:
+  statement: >
+    synthetic_sequence: mean-ablating the component identified by activation patching
+    reduces shift-test errors more than mean-ablating matched components of the same kind.
+  support: larger reduction in >= support_seed_fraction of seeds and one-sided paired t-test p < h3_alpha
+  refute: larger reduction in <= 40% of seeds
+  gpt2: identity-term patching analogue reported as exploratory only
+
+thresholds:
+  min_delta: 0.02
+  support_seed_fraction: 0.8
+  refute_seed_fraction: 0.6
+  h3_alpha: 0.05
+  m6_recovery_threshold: 0.5
+  m5_completeness_gap_median: 0.05
+  m3_min_drop_points: 20

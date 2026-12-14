@@ -1,0 +1,30 @@
+# Shared defaults for every track. Track files override any key.
+seeds: [0, 1, 2, 3, 4]          # 5 seeds (spec section 6)
+ensemble_members: 3             # deep-ensemble size per seed (your choice: 3)
+
+training:
+  ckpt_every_minutes: 5         # also checkpoints at every epoch end
+  max_steps_this_session: null  # set an int to stop cleanly before a Colab limit
+  eval_batch_size: 512
+  deterministic: false
+
+evaluation:
+  batch_size: 512
+  amp: false
+  temperature_bounds: [0.05, 20.0]
+  ece_bins: 15
+  mahalanobis_max_train_samples: 50000
+
+xai:                            # Stage 2 input-level explanations (Captum)
+  ig_steps: 32
+  ig_internal_batch_size: 64
+  n_deletion_steps: 10
+  stability_noise: 0.05         # Gaussian noise (x feature std) for tabular / images
+  stability_token_frac: 0.05    # fraction of token positions replaced for token inputs
+  n_random_orders: 3            # random-attribution baseline orders per sample
+  chunk_size: 256               # samples per resumable XAI chunk
+
+hypotheses:
+  n_bootstrap: 10000
+  ci_level: 0.95
+  combiner_folds: 5
